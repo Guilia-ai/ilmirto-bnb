@@ -1,0 +1,45 @@
+import React,  useState, useEffect  from 'react';
+import  HashRouter as Router, Routes, Route, Navigate  from 'react-router-dom';
+import  GuestDashboard  from './pages/GuestDashboard';
+import  SectionDetail  from './pages/SectionDetail';
+import  AdminLogin  from './pages/AdminLogin';
+import  AdminDashboard  from './pages/AdminDashboard';
+import  AdminEditor  from './pages/AdminEditor';
+import  contentService  from './services/contentService';
+import  AppData  from './types';
+
+function App() {
+  const [data, setData] = useState<AppData | null>(null);
+
+  useEffect(() => {
+    // Load data from local storage (or initialize defaults) on mount
+    const loadedData = contentService.loadData();
+    setData(loadedData);
+  }, []);
+
+  const handleDataUpdate = (newData: AppData) => {
+    setData(newData);
+  };
+
+  if (!data) return <div className="flex items-center justify-center h-screen bg-gray-50 text-brand-600">Loading...</div>;
+
+  return (
+    <Router>
+      <Routes>
+        {/* Guest Routes */}
+        <Route path="/" element={<GuestDashboard data={data} />} />
+        <Route path="/section/:id" element={<SectionDetail data={data} />} />
+
+        {/* Admin Routes */}
+        <Route path="/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminDashboard data={data} onUpdate={handleDataUpdate} />} />
+        <Route path="/admin/edit/:id" element={<AdminEditor data={data} onUpdate={handleDataUpdate} />} />
+        
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Router>
+  );
+}
+
+export default App;
